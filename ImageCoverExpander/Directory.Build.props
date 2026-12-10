@@ -7,7 +7,7 @@
     <PluginId>ImageCoverExpander</PluginId>
     <PluginName>ImageCoverExpander</PluginName>
     <Authors>Spooky</Authors>
-    <Version>2.3.4</Version>
+    <Version>2.3.3+modpack.1</Version>
     <GameVersion>1.47.0</GameVersion>
     <Description>Expands the song cover image to fill the level details panel.</Description>
     <ProjectSource>https://github.com/Spooky323/ImageCoverExpander</ProjectSource>
