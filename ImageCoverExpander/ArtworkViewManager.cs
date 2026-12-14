@@ -9,6 +9,13 @@ namespace ImageCoverExpander
 {
     public class ArtworkViewManager : IInitializable, IDisposable
     {
+        private static readonly FieldAccessor<StandardLevelDetailViewController, StandardLevelDetailView>.Accessor DetailViewAccessor =
+            FieldAccessor<StandardLevelDetailViewController, StandardLevelDetailView>.GetAccessor("_standardLevelDetailView");
+        private static readonly FieldAccessor<StandardLevelDetailView, LevelBar>.Accessor LevelBarAccessor =
+            FieldAccessor<StandardLevelDetailView, LevelBar>.GetAccessor("_levelBar");
+        private static readonly FieldAccessor<LevelBar, ImageView>.Accessor ArtworkAccessor =
+            FieldAccessor<LevelBar, ImageView>.GetAccessor("_songArtworkImageView");
+
         private StandardLevelDetailViewController _standardLevelViewController;
         private MainMenuViewController _mainMenuViewController;
 
@@ -34,20 +41,26 @@ namespace ImageCoverExpander
 
         private void OnDidFinishEvent(MainMenuViewController _, MainMenuViewController.MenuButton __)
         {
-            var levelBarTranform = _standardLevelViewController.transform.Find("LevelDetail").Find("LevelBarBig");
-            if (!levelBarTranform) { return; }
-            Plugin.Log.Notice("Changing artwork for " + levelBarTranform.name);
             try
             {
-                var imageTransform = levelBarTranform.Find("SongArtwork").GetComponent<RectTransform>();
+                var detailView = DetailViewAccessor(ref _standardLevelViewController);
+                if (detailView == null) { return; }
+                var levelBar = LevelBarAccessor(ref detailView);
+                if (levelBar == null) { return; }
+                var imageView = ArtworkAccessor(ref levelBar);
+                if (imageView == null) { return; }
+
+                Plugin.Log.Notice("Changing artwork for " + levelBar.name);
+
+                var imageTransform = (RectTransform)imageView.transform;
                 imageTransform.sizeDelta = modifiedSizeDelta;
                 imageTransform.localPosition = modifiedPositon;
                 imageTransform.SetAsFirstSibling();
 
-                var imageView = imageTransform.GetComponent<ImageView>();
                 imageView.color = new Color(0.5f, 0.5f, 0.5f, 1);
                 imageView.preserveAspect = false;
                 FieldAccessor<ImageView, float>.Set(ref imageView, "_skew", modifiedSkew);
+                imageView.SetVerticesDirty();
 
                 // For DiTails
                 var clickableImage = imageTransform.GetComponent<ClickableImage>();
@@ -58,7 +71,7 @@ namespace ImageCoverExpander
             }
             catch (Exception e)
             {
-                Plugin.Log.Error("Error changing artwork fields for " + levelBarTranform.name);
+                Plugin.Log.Error("Error changing artwork fields");
                 Plugin.Log.Error(e);
             }
         }
