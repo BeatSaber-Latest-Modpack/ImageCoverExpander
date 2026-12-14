@@ -18,6 +18,7 @@ namespace ImageCoverExpander
 
         private StandardLevelDetailViewController _standardLevelViewController;
         private MainMenuViewController _mainMenuViewController;
+        private bool _applied;
 
         private static readonly Vector3 modifiedSizeDelta = new Vector2(70.5f, 58);
         private static readonly Vector3 modifiedPositon = new Vector3(-34.4f, -56f, 0f);
@@ -41,6 +42,7 @@ namespace ImageCoverExpander
 
         private void OnDidFinishEvent(MainMenuViewController _, MainMenuViewController.MenuButton __)
         {
+            if (_applied) { return; }
             try
             {
                 var detailView = DetailViewAccessor(ref _standardLevelViewController);
@@ -50,7 +52,7 @@ namespace ImageCoverExpander
                 var imageView = ArtworkAccessor(ref levelBar);
                 if (imageView == null) { return; }
 
-                Plugin.Log.Notice("Changing artwork for " + levelBar.name);
+                Plugin.Log.Debug("Changing artwork for " + levelBar.name);
 
                 var imageTransform = (RectTransform)imageView.transform;
                 imageTransform.sizeDelta = modifiedSizeDelta;
@@ -68,6 +70,8 @@ namespace ImageCoverExpander
                 {
                     clickableImage.DefaultColor = new Color(0.5f, 0.5f, 0.5f, 1);
                 }
+
+                _applied = true;
             }
             catch (Exception e)
             {
