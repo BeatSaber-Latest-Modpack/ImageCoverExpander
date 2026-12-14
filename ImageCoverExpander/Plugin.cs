@@ -24,7 +24,8 @@ namespace ImageCoverExpander
             Instance = this;
             Log = logger;
             Log.Info("ImageCoverExpander initialized.");
-            zenjector.OnMenu<MenuInstaller>();
+            zenjector.UseLogger(logger);
+            zenjector.Install<MenuInstaller>(Location.Menu);
         }
 
         #region BSIPA Config
